@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client.js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  email            String
+  name             String?
+  swims            Swim[]
+  sessions         Session[]
+  sentRequests     SwimShareRequest[]  @relation("SentRequests")
+  receivedRequests SwimShareRequest[]  @relation("ReceivedRequests")
+}
+
+model Swim {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  name      String
+  lat       Float
+  lng       Float
+  notes     String?
+  spots     Spot[]
+  sessions  Session[]
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model SwimShareRequest {
+  id         String @id @default(cuid())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  swimId     String
+  senderId   String
+  sender     User     @relation("SentRequests", fields: [senderId], references: [id])
+  receiverId String
+  receiver   User     @relation("ReceivedRequests", fields: [receiverId], references: [id])
+  status     String @default("PENDING")
+}
+
+model Session {
+  id        String    @id @default(cuid())
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  startTime DateTime
+  endTime   DateTime?
+  summary    String?
+  swimId    String
+  swim      Swim      @relation(fields: [swimId], references: [id])
+  catches   Catch[]
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+}
+
+model Catch {
+  id             String    @id @default(cuid())
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  caughtAt       DateTime?
+
+  // Fish Details
+  weight         Float?
+  length         Float?
+
+  // Rod Location
+  spotId         String
+  spot           Spot      @relation(fields: [spotId], references: [id])
+  
+  // Baits
+  hookBait       String
+  liquidFlavor   String?
+  rigType        String?
+  
+  // Weather
+  airTemp        Float?
+  pressure       Float?
+  windDir        String?
+  windSpeed      Float?
+  moonPhase      String?
+  
+  sessionId      String
+  session        Session  @relation(fields: [sessionId], references: [id])
+}
+
+model Spot {
+  id          String   @id             @defaul(cuid())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  name        String?
+  depth       Float?
+  bottomtype  String?
+  feature     String?
+  distance    Float?
+
+  swimID      String
+  swim        Swim    @relation(fields: [swimId], references: [id])
+  
+  catches     Catch[]
+}
