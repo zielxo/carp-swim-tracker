@@ -38,4 +38,4 @@ export default function MapTestPage() {
       <AnglerMap lat={coords.lat} lng={coords.lng} />
     </main>
   );
-}npm
+}
