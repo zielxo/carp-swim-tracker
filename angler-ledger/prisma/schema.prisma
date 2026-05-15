@@ -1,17 +1,16 @@
 generator client {
-  provider = "prisma-client.js"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 model User {
-  id               String
+  id               String              @id             @default(cuid())
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
-  email            String
+  email            String              @unique
   name             String?
   swims            Swim[]
   sessions         Session[]
@@ -90,7 +89,7 @@ model Catch {
 }
 
 model Spot {
-  id          String   @id             @defaul(cuid())
+  id          String   @id             @default(cuid())
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -100,7 +99,7 @@ model Spot {
   feature     String?
   distance    Float?
 
-  swimID      String
+  swimId      String
   swim        Swim    @relation(fields: [swimId], references: [id])
   
   catches     Catch[]
